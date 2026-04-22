@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDL2 Tutorial - Complete Guide</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #34495e;
+            margin-top: 20px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: #ecf0f1;
+        }
+        ul, ol {
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .toc {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .toc ul {
+            list-style: none;
+        }
+        .toc li {
+            margin: 5px 0;
+        }
+        .toc a {
+            color: #2980b9;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .tip {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .print-button:hover {
+            background: #2980b9;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<button class="print-button no-print" onclick="window.print()">🖨️ Print to PDF</button>
+
+<h1>SDL2 Tutorial - Complete Guide</h1>
+
+<div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+        <li><a href="#introduction">1. Introduction to SDL2</a></li>
+        <li><a href="#setup">2. Setting Up SDL2</a></li>
+        <li><a href="#basic-concepts">3. Basic Concepts</a></li>
+        <li><a href="#first-program">4. Your First SDL2 Program</a></li>
+        <li><a href="#events">5. Event Handling</a></li>
+        <li><a href="#drawing">6. Drawing Shapes</a></li>
+        <li><a href="#images">7. Loading Images</a></li>
+        <li><a href="#audio">8. Playing Sounds</a></li>
+        <li><a href="#advanced">9. Advanced Topics</a></li>
+        <li><a href="#patterns">10. Common Patterns</a></li>
+    </ul>
+</div>
+
+<h2 id="introduction">Introduction to SDL2</h2>
+<p><strong>SDL (Simple DirectMedia Layer)</strong> is a cross-platform library that provides low-level access to:</p>
+<ul>
+    <li>Graphics (2D and OpenGL/Vulkan)</li>
+    <li>Audio</li>
+    <li>Input devices (keyboard, mouse, gamepad)</li>
+    <li>Timers</li>
+</ul>
+
+<h3>Why use SDL2?</h3>
+<ul>
+    <li>Cross-platform (Windows, Mac, Linux, iOS, Android)</li>
+    <li>Simple C API</li>
+    <li>Hardware-accelerated rendering</li>
+    <li>Active community and good documentation</li>
+</ul>
+
+<h2 id="setup">Setting Up SDL2</h2>
+
+<h3>Windows (MinGW/Visual Studio)</h3>
+<p><strong>Download SDL2:</strong></p>
+<ol>
+    <li>Go to https://www.libsdl.org/download-2.0.php</li>
+    <li>Download "Development Libraries" for your compiler</li>
+    <li>Extract to a location (e.g., C:/SDL2)</li>
+</ol>
+
+<p><strong>CMakeLists.txt setup:</strong></p>
+<pre><code>cmake_minimum_required(VERSION 3.22)
+project(MySDLGame C)
+
+set(CMAKE_C_STANDARD 11)
+set(SDL2_DIR "C:/SDL2/SDL2-2.x.x/x86_64-w64-mingw32")
+
+include_directories(${SDL2_DIR}/include/SDL2)
+link_directories(${SDL2_DIR}/lib)
+
+add_executable(MyGame main.c)
+target_link_libraries(MyGame mingw32 SDL2main SDL2)</code></pre>
+
+<h3>Linux</h3>
+<pre><code>sudo apt-get install libsdl2-dev
+gcc main.c -lSDL2 -o game</code></pre>
+
+<h3>macOS</h3>
+<pre><code>brew install sdl2
+gcc main.c -lSDL2 -o game</code></pre>
+
+<h2 id="basic-concepts">Basic Concepts</h2>
+
+<h3>Core SDL2 Components</h3>
+
+<table>
+    <tr>
+        <th>Component</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>SDL_Window</code></td>
+        <td>Represents the application window, created once at startup</td>
+    </tr>
+    <tr>
+        <td><code>SDL_Renderer</code></td>
+        <td>Draws to the window, hardware-accelerated by default</td>
+    </tr>
+    <tr>
+        <td><code>SDL_Texture</code></td>
+        <td>Images stored in GPU memory, fast to render</td>
+    </tr>
+    <tr>
+        <td><code>SDL_Surface</code></td>
+        <td>Images in system RAM, used for loading then converted to textures</td>
+    </tr>
+    <tr>
+        <td><code>SDL_Event</code></td>
+        <td>Input events (keyboard, mouse, etc.), checked every frame</td>
+    </tr>
+</table>
+
+<h2 id="first-program">Your First SDL2 Program</h2>
+
+<h3>Minimal Window Example</h3>
+<pre><code>#include &lt;SDL.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char* argv[]) {
+    // Initialize SDL
+    if (SDL_Init(SDL_INIT_VIDEO) &lt; 0) {
+        printf("SDL Error: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    // Create window
+    SDL_Window* window = SDL_CreateWindow(
+        "My First SDL2 Window",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        800, 600,
+        SDL_WINDOW_SHOWN
+    );
+
+    if (!window) {
+        printf("Window Error: %s\n", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
+    // Create renderer
+    SDL_Renderer* renderer = SDL_CreateRenderer(
+        window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
+    );
+
+    if (!renderer) {
+        printf("Renderer Error: %s\n", SDL_GetError());
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+
+    // Main loop
+    bool running = true;
+    SDL_Event event;
+
+    while (running) {
+        // Handle events
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                running = false;
+            }
+        }
+
+        // Clear screen (black)
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+
+        // Draw a red rectangle
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_Rect rect = {350, 250, 100, 100};
+        SDL_RenderFillRect(renderer, &rect);
+
+        // Present to screen
+        SDL_RenderPresent(renderer);
+    }
+
+    // Cleanup
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+
+    return 0;
+}</code></pre>
+
+<div class="tip">
+    <strong>💡 Tip:</strong> The game loop pattern is: Handle Input → Update State → Render
+</div>
+
+<h2 id="events">Event Handling</h2>
+
+<h3>Common Event Types</h3>
+<pre><code>SDL_Event event;
+while (SDL_PollEvent(&event)) {
+    switch (event.type) {
+        case SDL_QUIT:
+            running = false;
+            break;
+
+        case SDL_KEYDOWN:
+            if (event.key.keysym.sym == SDLK_ESCAPE) {
+                running = false;
+            }
+            if (event.key.keysym.sym == SDLK_SPACE) {
+                // Jump!
+            }
+            break;
+
+        case SDL_KEYUP:
+            // Key released
+            break;
+
+        case SDL_MOUSEBUTTONDOWN:
+            int x = event.button.x;
+            int y = event.button.y;
+            printf("Clicked at: %d, %d\n", x, y);
+            break;
+
+        case SDL_MOUSEMOTION:
+            int mouseX = event.motion.x;
+            int mouseY = event.motion.y;
+            break;
+    }
+}</code></pre>
+
+<h3>Continuous Key States</h3>
+<p>For smooth movement, check key states directly:</p>
+<pre><code>const Uint8* keystate = SDL_GetKeyboardState(NULL);
+
+if (keystate[SDL_SCANCODE_LEFT]) {
+    playerX -= 5;
+}
+if (keystate[SDL_SCANCODE_RIGHT]) {
+    playerX += 5;
+}
+if (keystate[SDL_SCANCODE_UP]) {
+    playerY -= 5;
+}
+if (keystate[SDL_SCANCODE_DOWN]) {
+    playerY += 5;
+}</code></pre>
+
+<h2 id="drawing">Drawing Shapes</h2>
+
+<h3>Basic Drawing Functions</h3>
+<pre><code>// Set drawing color (R, G, B, Alpha)
+SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+
+// Draw a point
+SDL_RenderDrawPoint(renderer, x, y);
+
+// Draw a line
+SDL_RenderDrawLine(renderer, x1, y1, x2, y2);
+
+// Draw rectangle outline
+SDL_Rect rect = {x, y, width, height};
+SDL_RenderDrawRect(renderer, &rect);
+
+// Draw filled rectangle
+SDL_RenderFillRect(renderer, &rect);
+
+// Always present after drawing
+SDL_RenderPresent(renderer);</code></pre>
+
+<h2 id="images">Loading Images</h2>
+
+<h3>Using SDL_image</h3>
+<pre><code>#include &lt;SDL_image.h&gt;
+
+// Initialize
+int imgFlags = IMG_INIT_PNG | IMG_INIT_JPG;
+IMG_Init(imgFlags);
+
+// Load texture
+SDL_Texture* loadTexture(SDL_Renderer* renderer, const char* path) {
+    SDL_Surface* surface = IMG_Load(path);
+    if (!surface) return NULL;
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_FreeSurface(surface);
+
+    return texture;
+}
+
+// Render texture
+SDL_Rect destRect = {x, y, width, height};
+SDL_RenderCopy(renderer, texture, NULL, &destRect);
+
+// Cleanup
+SDL_DestroyTexture(texture);
+IMG_Quit();</code></pre>
+
+<h2 id="audio">Playing Sounds</h2>
+
+<h3>Using SDL_mixer</h3>
+<pre><code>#include &lt;SDL_mixer.h&gt;
+
+// Initialize
+Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
+
+// Load and play sound
+Mix_Chunk* sound = Mix_LoadWAV("jump.wav");
+Mix_PlayChannel(-1, sound, 0);
+
+// Load and play music
+Mix_Music* music = Mix_LoadMUS("background.mp3");
+Mix_PlayMusic(music, -1);  // Loop forever
+
+// Cleanup
+Mix_FreeChunk(sound);
+Mix_FreeMusic(music);
+Mix_CloseAudio();</code></pre>
+
+<h2 id="advanced">Advanced Topics</h2>
+
+<h3>Delta Time (Frame-Independent Movement)</h3>
+<pre><code>Uint32 lastTime = 0;
+float deltaTime = 0.0f;
+
+while (running) {
+    Uint32 currentTime = SDL_GetTicks();
+    deltaTime = (currentTime - lastTime) / 1000.0f;
+    lastTime = currentTime;
+
+    float speed = 200.0f; // pixels per second
+    if (keystate[SDL_SCANCODE_RIGHT]) {
+        playerX += speed * deltaTime;
+    }
+}</code></pre>
+
+<h3>Collision Detection</h3>
+<pre><code>typedef struct {
+    float x, y, width, height;
+} Rectangle;
+
+bool checkCollision(Rectangle a, Rectangle b) {
+    return (a.x &lt; b.x + b.width &&
+            a.x + a.width &gt; b.x &&
+            a.y &lt; b.y + b.height &&
+            a.y + a.height &gt; b.y);
+}</code></pre>
+
+<h2 id="patterns">Common Patterns</h2>
+
+<h3>Game State Management</h3>
+<pre><code>typedef enum {
+    STATE_MENU,
+    STATE_PLAYING,
+    STATE_PAUSED,
+    STATE_GAMEOVER
+} GameState;
+
+GameState currentState = STATE_MENU;
+
+while (running) {
+    switch (currentState) {
+        case STATE_MENU:
+            updateMenu();
+            renderMenu();
+            break;
+        case STATE_PLAYING:
+            updateGame();
+            renderGame();
+            break;
+    }
+}</code></pre>
+
+<h2>Best Practices</h2>
+<ul>
+    <li>Always check for NULL/errors after SDL function calls</li>
+    <li>Free resources in reverse order of creation</li>
+    <li>Use hardware acceleration (SDL_RENDERER_ACCELERATED)</li>
+    <li>Enable VSync (SDL_RENDERER_PRESENTVSYNC) for smooth rendering</li>
+    <li>Use textures, not surfaces for rendering (faster)</li>
+    <li>Implement delta time for frame-independent movement</li>
+    <li>Structure code with clear separation of input/update/render</li>
+</ul>
+
+<h2>Resources</h2>
+<ul>
+    <li><strong>Official Documentation:</strong> https://wiki.libsdl.org/</li>
+    <li><strong>Lazy Foo's SDL Tutorials:</strong> http://lazyfoo.net/tutorials/SDL/</li>
+    <li><strong>SDL2 GitHub:</strong> https://github.com/libsdl-org/SDL</li>
+    <li><strong>Community Forum:</strong> https://discourse.libsdl.org/</li>
+</ul>
+
+<div class="note">
+    <strong>📝 Note:</strong> This tutorial covers SDL2 basics. Practice by building small projects like Pong, Snake, or a platformer!
+</div>
+
+<p style="text-align: center; margin-top: 50px; color: #7f8c8d;">
+    <em>Happy coding with SDL2! 🎮</em>
+</p>
+</body>
+</html>

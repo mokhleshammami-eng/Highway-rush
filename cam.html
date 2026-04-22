@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Detection Webcam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stop-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .detect-btn {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .detection-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .detection-result h2 {
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .detection-result .fingers {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .detection-result .info {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✋ Hand Detection System</h1>
+
+    <div class="video-container">
+        <video id="video" autoplay playsinline></video>
+    </div>
+    <canvas id="canvas"></canvas>
+
+    <div class="controls">
+        <button id="startBtn" class="start-btn">Start Webcam</button>
+        <button id="stopBtn" class="stop-btn" disabled>Stop Webcam</button>
+        <button id="detectBtn" class="detect-btn" disabled>Start Detection</button>
+    </div>
+
+    <div id="status" class="status info">Click "Start Webcam" to begin</div>
+
+    <div id="detectionResult" class="detection-result hidden">
+        <h2>Detection Result</h2>
+        <div class="fingers" id="fingerCount">-</div>
+        <div class="info" id="handInfo">No hand detected</div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const detectBtn = document.getElementById('detectBtn');
+    const status = document.getElementById('status');
+    const detectionResult = document.getElementById('detectionResult');
+    const fingerCount = document.getElementById('fingerCount');
+    const handInfo = document.getElementById('handInfo');
+
+    let stream = null;
+    let detectionInterval = null;
+    const API_URL = 'http://localhost:5000/detect'; // Python backend URL
+
+    async function startWebcam() {
+        try {
+            status.textContent = 'Requesting camera access...';
+            status.className = 'status info';
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: 'user',
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                },
+                audio: false
+            });
+
+            video.srcObject = stream;
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            detectBtn.disabled = false;
+
+            status.textContent = '✓ Webcam is active';
+            status.className = 'status active';
+        } catch (err) {
+            console.error('Error accessing webcam:', err);
+            status.textContent = `Error: ${err.message}`;
+            status.className = 'status inactive';
+        }
+    }
+
+    function stopWebcam() {
+        if (stream) {
+            stopDetection();
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+            stream = null;
+
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            detectBtn.disabled = true;
+
+            status.textContent = 'Webcam stopped';
+            status.className = 'status inactive';
+            detectionResult.classList.add('hidden');
+        }
+    }
+
+    function captureFrame() {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        return canvas.toDataURL('image/jpeg', 0.8);
+    }
+
+    async function sendFrameForDetection() {
+        try {
+            const frame = captureFrame();
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ image: frame })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            updateDetectionResult(data);
+        } catch (err) {
+            console.error('Detection error:', err);
+            status.textContent = `Connection error: ${err.message}`;
+            status.className = 'status inactive';
+        }
+    }
+
+    function updateDetectionResult(data) {
+        detectionResult.classList.remove('hidden');
+
+        if (data.hand_detected) {
+            fingerCount.textContent = data.finger_count;
+            handInfo.textContent = `Hand detected with ${data.finger_count} finger${data.finger_count !== 1 ? 's' : ''} raised`;
+        } else {
+            fingerCount.textContent = '0';
+            handInfo.textContent = 'No hand detected';
+        }
+    }
+
+    function startDetection() {
+        if (!detectionInterval) {
+            detectBtn.textContent = 'Stop Detection';
+            detectBtn.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            status.textContent = '🔍 Detecting hands...';
+            status.className = 'status active';
+
+            // Send frames every 500ms (adjust as needed)
+            detectionInterval = setInterval(sendFrameForDetection, 500);
+        } else {
+            stopDetection();
+        }
+    }
+
+    function stopDetection() {
+        if (detectionInterval) {
+            clearInterval(detectionInterval);
+            detectionInterval = null;
+            detectBtn.textContent = 'Start Detection';
+            detectBtn.style.background = 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)';
+            status.textContent = '✓ Webcam is active';
+            status.className = 'status active';
+        }
+    }
+
+    startBtn.addEventListener('click', startWebcam);
+    stopBtn.addEventListener('click', stopWebcam);
+    detectBtn.addEventListener('click', startDetection);
+
+    window.addEventListener('beforeunload', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    });
+</script>
+</body>
+</html>
